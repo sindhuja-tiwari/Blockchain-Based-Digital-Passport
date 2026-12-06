@@ -3,9 +3,11 @@ name: Contract Tests
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   contracts:
@@ -19,6 +21,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Rename package file
+        run: mv Package.json package.json
 
       - name: Install dependencies
         run: npm install
