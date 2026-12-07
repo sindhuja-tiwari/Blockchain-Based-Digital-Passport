@@ -75,8 +75,11 @@ describe("PassportRegistry", function () {
     });
 
     it("only ISSUER_ROLE can issue", async () => {
-      await expect(issueDefault(PP)).connect(stranger)
-        .to.be.reverted;
+      await expect(
+        registry.connect(stranger).issuePassport(
+          PP, BIOMETRIC, DATA_HASH, "IND", PassportType.Regular, 10, ethers.ZeroAddress
+        )
+      ).to.be.revertedWithCustomError(registry, "AccessControlUnauthorizedAccount");
     });
   });
 
@@ -210,12 +213,12 @@ describe("PassportRegistry", function () {
   // ─────────────────────────────────────────────────
   describe("Visa Management", () => {
     let visaId;
-    const now = () => Math.floor(Date.now() / 1000);
-
     beforeEach(async () => {
       await issueDefault();
-      const validFrom  = now() + 100;
-      const validUntil = now() + 365 * 24 * 3600;
+      // Use the chain's clock, not Date.now(): earlier tests move block time years ahead.
+      const now = await time.latest();
+      const validFrom  = now + 100;
+      const validUntil = now + 365 * 24 * 3600;
       const tx = await registry.connect(verifier).issueVisa(
         PP, "USA", VisaType.Tourist, validFrom, validUntil, 2, "No work"
       );
