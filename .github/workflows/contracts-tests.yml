@@ -1,38 +1,14 @@
-
-name: Contract Tests
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-
+name: contracts
+on: [push, pull_request]
 jobs:
-  contracts:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Rename package file
-        run: mv Package.json package.json
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Compile contracts
-        run: npm run compile
-
-      - name: Run tests
-        run: npm test
-
-      - name: Run lint
-        run: npm run lint
+          cache: npm            # needs package-lock.json committed
+      - run: npm ci
+      - run: npx hardhat test
+      - run: npm run lint
